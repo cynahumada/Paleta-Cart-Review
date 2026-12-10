@@ -1,0 +1,205 @@
+<title>Paleta Cart Review</title>
+<meta name="claude:search" content="A 20-question review game for the short story 'The Paleta Cart' about Mateo and his grandfather's popsicle cart. Students answer multiple-choice questions on the story, vocabulary, text evidence, and building a short constructed response, and their score becomes a grade out of 100. Looks like a colorful quiz game; also called a story review quiz or STAAR SCR practice.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: one centered play column; the story sits in a collapsible panel above the question; a row of paleta sticks tracks progress. */
+:root{
+  --bg:#EAF4F6; --card:#FFFFFF; --ink:#12303B; --muted:#4C6770; --line:#C9DDE2;
+  --berry:#D93A67; --lime:#4E9F2A; --mango:#E58A00; --sky:#2A7FA8;
+  --good-bg:#E3F4D8; --bad-bg:#FBE1E8; --shadow:rgba(18,48,59,.12);
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F222A; --card:#17323D; --ink:#EAF4F6; --muted:#A8C2CB; --line:#2B4C59;
+  --berry:#FF6E93; --lime:#8ED35A; --mango:#FFB84A; --sky:#6CC1E8;
+  --good-bg:#1E3D22; --bad-bg:#46202D; --shadow:rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F222A; --card:#17323D; --ink:#EAF4F6; --muted:#A8C2CB; --line:#2B4C59;
+  --berry:#FF6E93; --lime:#8ED35A; --mango:#FFB84A; --sky:#6CC1E8;
+  --good-bg:#1E3D22; --bad-bg:#46202D; --shadow:rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17px;line-height:1.5;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,6vw,3rem);font-weight:800}
+h2{font-size:1.5rem;font-weight:800}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 0 var(--shadow)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.btn{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:var(--berry);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.alt{background:var(--sky)}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px}
+label{font-weight:800;display:block;margin-bottom:4px}
+input,select{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.fields{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media(max-width:520px){.fields{grid-template-columns:1fr}}
+.cart-hero{display:flex;gap:16px;align-items:center}
+.sticks{display:flex;gap:5px;flex-wrap:wrap}
+.stick{width:18px;height:30px;border-radius:9px 9px 4px 4px;background:var(--line);border:2px solid var(--line)}
+.stick.now{border-color:var(--mango);background:transparent}
+.stick.ok{background:var(--lime);border-color:var(--lime)}
+.stick.no{background:var(--berry);border-color:var(--berry)}
+.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.round{font-family:var(--font-display);font-weight:800;color:var(--sky);text-transform:uppercase;letter-spacing:.06em;font-size:.85rem}
+.score{font-family:var(--font-display);font-weight:800;font-size:1.6rem;font-variant-numeric:tabular-nums}
+details.story{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 18px}
+details.story summary{cursor:pointer;font-weight:800}
+details.story p{margin:.6em 0;font-size:16px}
+details.story b{color:var(--berry);margin-right:.3em}
+.q{font-size:1.15rem;font-weight:700;margin:0 0 12px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;font:inherit;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;gap:12px}
+.opt:hover:not([disabled]){border-color:var(--sky)}
+.opt .k{font-family:var(--font-display);font-weight:800;color:var(--sky);min-width:1.2em}
+.opt.right{background:var(--good-bg);border-color:var(--lime)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--berry)}
+.opt[disabled]{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;font-weight:600}
+.fb.ok{background:var(--good-bg)}.fb.no{background:var(--bad-bg)}
+.grade{font-family:var(--font-display);font-weight:800;font-size:clamp(3.5rem,16vw,6rem);line-height:1;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:150px 1fr 40px;gap:10px;align-items:center;font-size:.95rem}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i b{display:block;height:100%;background:var(--lime)}
+@media(max-width:520px){.bar{grid-template-columns:100px 1fr 36px}}
+.slip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9rem;background:var(--bg);border:2px dashed var(--line);border-radius:10px;padding:10px;word-break:break-all}
+.miss{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.miss li{border-left:5px solid var(--berry);padding-left:12px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+.tscroll{overflow-x:auto}
+@media (prefers-reduced-motion:no-preference){.card{animation:rise .25s ease-out}@keyframes rise{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+
+<main class="wrap" id="app"></main>
+
+<script>
+const STORY=[
+"Every Saturday morning, Mateo pushed his grandfather's paleta cart down Second Street. The cart had a squeaky front wheel and a faded umbrella that said Paletas Don Rubén in curly red letters. Mateo kept his hood up and his eyes on the sidewalk. He hoped no one from school would see him.",
+"“Ring the bell, mijo,” Abuelo Rubén said, tapping the brass bell on the handle. “People cannot buy what they do not know is here.”",
+"Mateo rang it once, softly. Then he checked his phone. His friends were at the skate park, posting videos. He sighed so loudly that Abuelo glanced at him but said nothing.",
+"By noon the sun pressed down on the street like a hot iron. A line of customers formed under the umbrella. A man in a work uniform asked for mango con chile. Two little girls counted out coins for strawberry. Mateo handed over the paletas without looking up.",
+"Then a woman stormed up to the cart. “You gave my son a coconut paleta yesterday,” she said sharply. “He wanted lime. I paid good money for that.”",
+"Mateo felt his face burn. He was ready to say it wasn't their fault. But Abuelo only smiled and opened the cooler. “Señora, I am sorry. Please, take a lime one for him, and one for you. Hot days make everyone tired.”",
+"The woman blinked. Her shoulders dropped. “Well . . . thank you,” she said. She almost smiled as she walked away.",
+"“Why did you give her two for free?” Mateo asked. “She was rude.”",
+"Abuelo wiped his forehead with a handkerchief. “Forty years I have pushed this cart. I paid for your mother's school with these paletas. The money matters, yes. But people remember how you treat them. That woman will come back. And she will tell her neighbors.”",
+"Mateo looked at the cart again. He noticed the dents his grandfather had hammered smooth, the hand-painted price list, the umbrella mended with careful stitches. For the first time, it did not look old to him. It looked earned.",
+"Later that afternoon, a boy from Mateo's science class walked by. Mateo's stomach tightened, but he pushed back his hood.",
+"“Hey, Diego,” he called, lifting the brass bell. “You want a paleta? The mango con chile is the best in town.”",
+"He rang the bell loud and clear, and Abuelo Rubén laughed."];
+const ROUNDS=["Round 1: Read the Story","Round 2: Words and Craft","Round 3: Find the Proof","Round 4: Build the Answer"];
+// [round, question, correct, wrong1, wrong2, wrong3, explanation]
+const Q=[
+[0,"At the beginning, why does Mateo keep his hood up and his eyes on the sidewalk?","He hopes no one from school will see him.","He is cold from the morning air.","He is looking for coins on the ground.","He is lost on Second Street.","Paragraph 1 says he “hoped no one from school would see him.” He is embarrassed to be working at the cart."],
+[0,"What does Abuelo mean by “People cannot buy what they do not know is here” (paragraph 2)?","Customers will only come if Mateo lets them know the cart is there.","The paletas are too expensive for most people.","The cart is hidden behind a building.","Mateo should sell only to people he knows.","Abuelo wants Mateo to ring the bell so people notice the cart. Selling takes effort."],
+[0,"Which words best describe Mateo's attitude in paragraph 3?","Bored and wishing he were somewhere else","Excited and eager to help","Angry at his grandfather","Worried about the weather","He rings the bell softly, checks his phone, thinks about the skate park, and sighs loudly."],
+[0,"Why does Abuelo give the upset woman two free paletas?","He believes people remember how they are treated, and she will return.","He made a mistake and has to pay her back in full.","He is afraid she will report him.","He wants to get rid of the extra lime paletas.","In paragraph 9 he says people “remember how you treat them” and that she “will come back.”"],
+[0,"Which event is the turning point that changes how Mateo feels about the cart?","Watching Abuelo treat a rude customer kindly and hearing his explanation","Seeing his friends at the skate park","Hearing the squeaky wheel on the cart","Counting coins from two little girls","After paragraphs 6 to 9, Mateo sees the cart differently. In paragraph 10 it “looked earned.”"],
+[1,"In paragraph 5, the author says the woman “stormed up” to the cart. What does this word choice show?","She is angry.","She is shy.","She is very tired.","She is in a hurry to catch a bus.","“Stormed” and “sharply” show her anger before Abuelo calms her."],
+[1,"In paragraph 10, the cart “did not look old to him. It looked earned.” What does “earned” suggest?","The cart shows years of his grandfather's hard work, and Mateo now respects it.","The cart was a prize Mateo won.","The cart is brand new and expensive.","The cart belongs to a famous business.","The dents, hand-painted list, and stitched umbrella show care and work. Mateo's view changes from embarrassed to respectful."],
+[1,"What is the effect of the comparison “like a hot iron” in paragraph 4?","It shows the heat felt heavy and uncomfortable.","It shows the street is made of metal.","It shows customers are in a good mood.","It shows the cart sells ironed shirts.","The sun “pressed down” like a hot iron, which helps the reader feel how hard and hot the work is."],
+[1,"Which word best describes Abuelo Rubén's character?","Patient and kind","Impatient and bossy","Lazy and careless","Shy and nervous","He stays calm with Mateo's sighing, apologizes to the angry customer, and gives her a free paleta."],
+[1,"Mateo first rings the bell “once, softly” and at the end “loud and clear.” What does the change show?","He has grown more confident and proud.","The bell was repaired.","He is angry at Diego.","He wants the customers to leave.","The bell shows his change from hiding to proudly calling out to a classmate."],
+[2,"Which detail from paragraph 1 best shows Mateo is embarrassed at the start?","“Mateo kept his hood up and his eyes on the sidewalk.”","“The cart had a squeaky front wheel.”","“Every Saturday morning, Mateo pushed his grandfather's paleta cart.”","“a faded umbrella that said Paletas Don Rubén”","Hiding under a hood and looking down show he does not want to be seen."],
+[2,"Which detail best shows Mateo does not want to be at the cart in paragraph 3?","He checked his phone and “sighed so loudly.”","He rang the bell once.","Abuelo glanced at him.","His friends were posting videos.","His sigh and phone check show he is bored and reluctant."],
+[2,"Which detail best shows Mateo's view of the cart is changing in paragraph 10?","He noticed the dents hammered smooth, the price list, and the careful stitches.","He wiped his forehead with a handkerchief.","He saw the cooler open.","He heard the brass bell.","Noticing the work that went into the cart leads to “It looked earned.”"],
+[2,"Which detail from the end best shows Mateo is no longer ashamed of working at the cart?","He pushed back his hood and called out to Diego.","He rang the bell once, softly.","He handed over paletas without looking up.","He checked his phone.","Pushing back his hood and greeting a classmate is the opposite of hiding at the beginning."],
+[2,"Which quote best shows Abuelo treats an upset customer with respect?","“Señora, I am sorry. Please, take a lime one for him, and one for you.”","“Forty years I have pushed this cart.”","“Ring the bell, mijo.”","“People cannot buy what they do not know is here.”","He apologizes and offers her lime paletas without arguing."],
+[3,"Which is the best first sentence for a response to “How does Mateo's attitude toward working at the paleta cart change?”","At the beginning Mateo is embarrassed to work at the cart, but by the end he is proud of it.","Mateo sells paletas with his grandfather on Second Street.","The paleta cart has a squeaky front wheel.","I liked the story because it was about paletas.","It answers the question right away and names how the attitude changes (embarrassed to proud)."],
+[3,"Which sentence uses text evidence correctly?","In paragraph 1, Mateo “kept his hood up and his eyes on the sidewalk,” hoping no one from school would see him.","Mateo has a hood.","Mateo is a good boy.","Everyone knows the story is about a cart.","A strong sentence names where the evidence is and uses a quote or specific detail."],
+[3,"Which sentence best explains how the evidence supports the answer?","Hiding under his hood shows he is ashamed at first, and pushing it back at the end shows he is proud.","This is in the story.","This part is important.","That is how it happened.","It connects the detail to the idea (ashamed to proud). The others only repeat or say “important.”"],
+[3,"Which response would earn the full 2 points (a correct idea AND text evidence)?","Mateo is embarrassed at first and hides under his hood, but at the end he pushes his hood back and calls out to Diego, which shows he is proud.","Mateo doesn't like the cart at first but then he likes it because his grandpa is nice.","Mateo likes paletas and helps his grandpa sell them.","Mateo rings the bell loud and clear.","The 2-point answer has the idea and specific evidence. The others have no evidence, miss the change, or have evidence with no idea."],
+[3,"Which sentence makes the best conclusion?","By the end, Mateo no longer hides from his classmates because he has learned to be proud of his grandfather's hard work.","The end.","That is all I have to say about Mateo.","Paletas are cold and sweet.","A strong conclusion restates the change and links it to the reason."]
+];
+const N=Q.length,PTS=100/N;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const S={screen:"start",sid:"",period:"",i:0,res:[],opts:[],answered:false,sub:null};
+let db=null,userApi=null,isTeacher=false;
+function story(open){return `<details class="story" ${open?"open":""}><summary>Read the story: The Paleta Cart</summary>${STORY.map((t,i)=>`<p><b>${i+1}</b>${esc(t)}</p>`).join("")}</details>`}
+function sticks(){return `<div class="sticks" aria-label="Progress">${Q.map((_,k)=>`<span class="stick ${k<S.res.length?(S.res[k].ok?"ok":"no"):(k===S.i&&S.screen==="play"?"now":"")}"></span>`).join("")}</div>`}
+function score(){return Math.round(S.res.filter(r=>r.ok).length*PTS)}
+function render(){
+  const a=$("#app");
+  if(S.screen==="start"){
+    a.innerHTML=`<div class="card"><div class="cart-hero"><div><h1>Paleta Cart Review</h1><p class="muted" style="margin:.4em 0 0">20 questions about “The Paleta Cart.” Each one is worth 5 points, so your score is your grade out of 100.</p></div></div></div>
+    <div class="card"><h2>Get your cart ready</h2><p class="muted">Use your student ID number. Do not type your name.</p>
+    <div class="fields"><div><label for="sid">Student ID</label><input id="sid" autocomplete="off" inputmode="numeric" maxlength="12" value="${esc(S.sid)}"></div>
+    <div><label for="per">Class period</label><select id="per"><option value="">Choose</option>${[1,2,3,4,5,6,7,8,9].map(p=>`<option ${S.period==p?"selected":""}>${p}</option>`).join("")}</select></div></div>
+    <p class="row" style="margin-top:16px"><button class="btn" id="go">Start the game</button>${isTeacher?`<button class="btn ghost" id="tview">Teacher results</button>`:""}</p>
+    <p class="muted" id="err" style="margin:8px 0 0"></p></div>
+    <div class="card"><h3>How it works</h3><p class="muted" style="margin:.4em 0 0">Read the story, then answer. You get one try on each question, then you see why the answer is right. Keep the story open if you need it.</p></div>`;
+    $("#go").onclick=()=>{const sid=$("#sid").value.trim(),per=$("#per").value;
+      if(!sid||!per){$("#err").textContent="Enter your student ID and choose your period.";return}
+      S.sid=sid;S.period=per;S.i=0;S.res=[];S.screen="play";S.answered=false;S.opts=shuffle(Q[0].slice(2,6));render()};
+    if(isTeacher)$("#tview").onclick=()=>{S.screen="teacher";render()};
+  }else if(S.screen==="play"){
+    const q=Q[S.i];
+    a.innerHTML=`<div class="card"><div class="hud"><span class="round">${ROUNDS[q[0]]} · Question ${S.i+1} of ${N}</span><span class="score" aria-live="polite">${score()}/100</span></div>${sticks()}</div>
+    ${story(S.i===0)}
+    <div class="card"><p class="q">${esc(q[1])}</p><div class="opts" role="group">${S.opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div><div id="fb"></div></div>`;
+    document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  }else if(S.screen==="end"){endScreen()}
+  else if(S.screen==="teacher"){teacherScreen()}
+}
+function pick(k){
+  if(S.answered)return;S.answered=true;const q=Q[S.i];const ok=S.opts[k]===q[2];
+  S.res.push({ok,pick:S.opts[k]});
+  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(S.opts[j]===q[2])b.classList.add("right");else if(j===k)b.classList.add("wrong")});
+  const last=S.i===N-1;
+  $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><b>${ok?"Correct! +"+PTS+" points.":"Not this time."}</b> ${esc(q[6])}</div><p style="margin:14px 0 0"><button class="btn" id="nx">${last?"See my grade":"Next question"}</button></p>`;
+  document.querySelector(".hud .score").textContent=score()+"/100";
+  $("#nx").onclick=()=>{if(last){S.screen="end";S.sub=null}else{S.i++;S.answered=false;S.opts=shuffle(Q[S.i].slice(2,6))}render();window.scrollTo(0,0)};
+  $("#nx").focus();
+}
+function slip(){return `PALETA REVIEW | ID ${S.sid} | Period ${S.period} | Grade ${score()}/100 | ${S.res.filter(r=>r.ok).length}/${N} correct | ${new Date().toLocaleDateString()}`}
+function endScreen(){
+  const g=score(),rb=ROUNDS.map((n,r)=>{const idx=Q.map((q,k)=>q[0]===r?k:-1).filter(k=>k>=0);const c=idx.filter(k=>S.res[k].ok).length;return [n.replace(/^Round \d: /,""),c,idx.length]});
+  const miss=Q.map((q,k)=>({q,k})).filter(x=>!S.res[x.k].ok);
+  $("#app").innerHTML=`<div class="card"><h2>Your grade</h2><div class="grade">${g}<span class="muted" style="font-size:.4em">/100</span></div><p class="muted" style="margin:.4em 0 0">${S.res.filter(r=>r.ok).length} of ${N} correct. ${g>=90?"Excellent work!":g>=70?"Nice work! Review the ones you missed.":"Keep practicing. Review the explanations below, then play again."}</p></div>
+  <div class="card"><h3>By round</h3><div class="bars" style="margin-top:10px">${rb.map(r=>`<div class="bar"><span>${esc(r[0])}</span><i><b style="width:${r[1]/r[2]*100}%"></b></i><span>${r[1]}/${r[2]}</span></div>`).join("")}</div></div>
+  <div class="card" id="sub"><h3>Turn in your score</h3>
+    <p class="muted" style="margin:.4em 0 12px">${db?"Send your score to your teacher, then you are done.":"Copy this score slip and paste it where your teacher tells you."}</p>
+    <div class="slip" id="sl">${esc(slip())}</div>
+    <p class="row" style="margin-top:12px">${db?`<button class="btn" id="send" ${S.sub==="ok"?"disabled":""}>${S.sub==="ok"?"Sent to your teacher":"Send to my teacher"}</button>`:""}<button class="btn alt" id="cp">Copy score slip</button><button class="btn ghost" id="again">Play again</button></p><p class="muted" id="msg" style="margin:8px 0 0">${S.sub==="ok"?"Your score was saved.":""}</p></div>
+  ${miss.length?`<div class="card"><h3>Review what you missed</h3><ul class="miss" style="margin-top:12px">${miss.map(m=>`<li><b>${m.k+1}. ${esc(m.q[1])}</b><br>Answer: ${esc(m.q[2])}<br><span class="muted">${esc(m.q[6])}</span></li>`).join("")}</ul></div>`:""}`;
+  $("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(slip());$("#msg").textContent="Copied."}catch(e){const r=document.createRange();r.selectNodeContents($("#sl"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("#msg").textContent="Select and copy the slip above."}};
+  $("#again").onclick=()=>{S.screen="start";S.res=[];render()};
+  if(db&&$("#send"))$("#send").onclick=submit;
+}
+async function submit(){
+  const msg=$("#msg");$("#send").disabled=true;msg.textContent="Sending...";
+  try{
+    const id=await userApi.id(),ref=db.doc("scores/"+id),snap=await ref.get();
+    const prev=snap.exists?snap.data():null,sc=score();
+    await ref.set({sid:S.sid,period:S.period,score:sc,correct:S.res.filter(r=>r.ok).length,answers:S.res.map(r=>r.ok?1:0),attempt:(prev?prev.attempt:0)+1,firstScore:prev?prev.firstScore:sc,best:Math.max(sc,prev?prev.best:0),ts:Date.now()});
+    S.sub="ok";msg.textContent="Your score was saved.";$("#send").textContent="Sent to your teacher";
+  }catch(e){$("#send").disabled=false;msg.textContent="Could not send. Copy the score slip instead."}
+}
+async function teacherScreen(){
+  $("#app").innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Teacher results</h2><button class="btn ghost" id="back">Back</button></div><p class="muted" id="tmsg">Loading...</p><div id="tbody"></div></div>`;
+  $("#back").onclick=()=>{S.screen="start";render()};
+  try{
+    const snap=await db.collection("scores").get();
+    const rows=snap.docs.map(d=>d.data()).sort((a,b)=>String(a.period).localeCompare(b.period)||String(a.sid).localeCompare(b.sid,undefined,{numeric:true}));
+    if(!rows.length){$("#tmsg").textContent="No scores yet. They appear here as students submit.";return}
+    const avg=rows.reduce((s,r)=>s+r.score,0)/rows.length;
+    const miss=Q.map((q,k)=>({k,m:rows.filter(r=>r.answers&&r.answers[k]===0).length})).sort((a,b)=>b.m-a.m).slice(0,5);
+    $("#tmsg").textContent=`${rows.length} students submitted. Class average ${avg.toFixed(1)}.`;
+    $("#tbody").innerHTML=`<div class="tscroll"><table><thead><tr><th>Period</th><th>Student ID</th><th>Grade</th><th>Attempt</th><th>First</th><th>Best</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.period)}</td><td>${esc(r.sid)}</td><td><b>${r.score}</b></td><td>${r.attempt}</td><td>${r.firstScore}</td><td>${r.best}</td></tr>`).join("")}</tbody></table></div>
+    <h3 style="margin-top:16px">Most missed questions</h3><ul class="miss" style="margin-top:8px">${miss.filter(x=>x.m).map(x=>`<li>${x.k+1}. ${esc(Q[x.k][1])} <span class="muted">(${x.m} missed)</span></li>`).join("")||"<li>No misses yet.</li>"}</ul>
+    <p style="margin-top:14px"><button class="btn alt" id="csv">Copy grades as CSV</button> <span class="muted" id="cm"></span></p>`;
+    $("#csv").onclick=async()=>{const t=["period,student_id,grade,attempt,first,best"].concat(rows.map(r=>[r.period,r.sid,r.score,r.attempt,r.firstScore,r.best].join(","))).join("\n");try{await navigator.clipboard.writeText(t);$("#cm").textContent="Copied."}catch(e){$("#cm").textContent="Copy was blocked."}};
+  }catch(e){$("#tmsg").textContent="Could not load scores."}
+}
+render();
+(async()=>{try{db=await claude.use("db");userApi=await claude.use("user");if(userApi){isTeacher=(await userApi.canEdit())===true}if(!userApi)db=null;if(S.screen==="start"||S.screen==="end")render()}catch(e){db=null}})();
+</script>
